@@ -53,7 +53,17 @@ cp "$root/upstream.lock" "$staged/upstream.lock"
     cd "$staged"
     sha256sum lyd-robo3d-r1plus-unvalidated.hex firmware.elf > SHA256SUMS
 )
+# Package the pristine, pinned source separately for Arduino IDE. Never copy
+# PlatformIO's generated files or the working tree into the source artifact.
+arduino_staged="$(mktemp -d "$out/.arduino.XXXXXXXX")"
+bash "$root/scripts/package_arduino.sh" "$src" "$arduino_staged"
 name="marlin-${MARLIN_VERSION}-${build##*.}"
+arduino_name="arduino-ide-${MARLIN_VERSION}-${build##*.}"
 mv "$staged" "$out/$name"
+mv "$arduino_staged" "$out/$arduino_name"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    printf 'compiled_dir=%s\narduino_dir=%s\n' "$out/$name" "$out/$arduino_name" >> "$GITHUB_OUTPUT"
+fi
 echo "Build complete: $out/$name"
-echo "Development artifact only; hardware validation is required before flashing."
+echo "Arduino IDE package: $out/$arduino_name"
+echo "Development artifacts only; hardware validation is required before flashing."

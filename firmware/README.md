@@ -14,20 +14,46 @@ A successful v0.1 build is available in [artifacts/v0.1](artifacts/v0.1/BUILD.md
 ## Source and build
 
 - `upstream.lock`: pins the upstream firmware release and exact commit,
-  PlatformIO Core version, and AVR target.
+  PlatformIO Core, Arduino CLI and AVR core versions, and build targets.
 - `marlin/Configuration.h` and `marlin/Configuration_adv.h`: complete,
   printer-specific Marlin configuration headers, adapted from the official
   Robo3D R1+ example on `release-2.1.3`.
 - `build.sh`: obtains the exact upstream firmware source into an isolated
   build directory, verifies its commit, applies these headers, builds the
-  `mega2560` firmware and stages HEX, ELF, logs and SHA-256 checksums.
-- `scripts/`: configuration regression checks and Intel HEX validation.
+  `mega2560` firmware, stages HEX, ELF, logs and SHA-256 checksums, and
+  exports a complete Arduino-compatible source package.
+- `scripts/`: configuration regression checks, Intel HEX validation, Arduino
+  source packaging and Arduino CLI verification.
+- `ARDUINO.md`: Arduino IDE compile and upload instructions.
 - `reference.md`: original Marlin 1.1.9 and SRAMP settings and evidence.
 - `VALIDATION.md`: mandatory hardware commissioning and rollback plan.
 
 Upstream firmware source is fetched at build time, rather than duplicated
 in this repository. The two edited headers retain the upstream copyright
 and GPL-3.0-or-later notices; the matching upstream license is included.
+
+### Automatic build (GitHub Actions)
+
+1. Open [Actions → Build Robo R1 Plus firmware](https://github.com/lydiaperspective/lyd-robo3d-r1-plus/actions/workflows/firmware.yml).
+2. Select **Run workflow**, choose `main`, then start the run. Pushes and pull
+   requests with changes under `firmware/` also build automatically.
+3. Open the completed run and scroll to **Artifacts**.
+4. Download the artifact for your preferred method:
+
+   | Artifact (downloaded as a ZIP) | Contents / use |
+   | --- | --- |
+   | `robo-r1plus-arduino-ide-unvalidated` | Full `Marlin/Marlin.ino` sketch, configured headers, instructions, license, checksum and Arduino CLI verification log. Extract the ZIP and open `Marlin/Marlin.ino` in Arduino IDE 2. |
+   | `robo-r1plus-mega2560-unvalidated` | Precompiled PlatformIO HEX and ELF, checksum, source lock and build log. For an AVR flashing utility, not the normal Arduino IDE Upload button. |
+   | `robo-r1plus-build-logs` | Build and verification logs for troubleshooting. |
+
+The source artifact is uploaded only after compiling its exported sketch with
+Arduino CLI and the pinned Arduino AVR Boards core; the precompiled HEX comes
+from the independently verified PlatformIO build. Neither workflow flashes a
+printer. Both are **development candidates**, not hardware-approved releases.
+
+For Arduino IDE use [ARDUINO.md](ARDUINO.md) and complete
+[VALIDATION.md](VALIDATION.md) before uploading. Arduino IDE builds the source
+again; it does not directly upload the precompiled HEX.
 
 ### Local build (Linux, Python 3, Git, internet access)
 
@@ -44,8 +70,19 @@ bash firmware/build.sh
 The build does not connect to a printer or upload firmware. If compilation
 succeeds, look for `firmware/dist/marlin-2.1.3-*/lyd-robo3d-r1plus-unvalidated.hex`.
 The build log contains PlatformIO's flash and SRAM utilization report.
-The GitHub Actions workflow is also configured to build on firmware changes
-and manual dispatch and publish an explicitly unvalidated development artifact.
+The Arduino IDE package directory is `firmware/dist/arduino-ide-2.1.3-*/`.
+Open its `Marlin/Marlin.ino` with Arduino IDE, or verify it locally with
+the pinned Arduino CLI and AVR core:
+
+```bash
+source firmware/upstream.lock
+arduino-cli core update-index
+arduino-cli core install "arduino:avr@$ARDUINO_AVR_CORE_VERSION"
+bash firmware/scripts/verify_arduino.sh firmware/dist/arduino-ide-2.1.3-XXXXXXXX
+```
+
+Replace `XXXXXXXX` with the actual generated directory suffix. Use the CLI
+version from `upstream.lock`.
 
 The upstream AVR dependency versions are resolved by Marlin/PlatformIO;
 the source revision and PlatformIO Core are pinned, but this is not a

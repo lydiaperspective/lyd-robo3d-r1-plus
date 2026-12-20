@@ -17,29 +17,57 @@ permissions:
 jobs:
   mega2560:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Read pinned Arduino toolchain
+        id: tools
+        run: |
+          source firmware/upstream.lock
+          echo "arduino_cli=$ARDUINO_CLI_VERSION" >> "$GITHUB_OUTPUT"
       - name: Install pinned PlatformIO
         run: |
           source firmware/upstream.lock
           python -m pip install "platformio==$PLATFORMIO_VERSION"
-      - name: Build and validate
+      - name: Build firmware and export Arduino source
+        id: build
         run: bash firmware/build.sh
+      - name: Upload compiled development firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: robo-r1plus-mega2560-unvalidated
+          path: ${{ steps.build.outputs.compiled_dir }}/
+          if-no-files-found: error
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+        with:
+          version: ${{ steps.tools.outputs.arduino_cli }}
+      - name: Install pinned Arduino AVR board core
+        run: |
+          source firmware/upstream.lock
+          arduino-cli core update-index
+          arduino-cli core install "arduino:avr@$ARDUINO_AVR_CORE_VERSION"
+      - name: Verify exported Arduino IDE sketch
+        env:
+          ARDUINO_PACKAGE: ${{ steps.build.outputs.arduino_dir }}
+        run: bash firmware/scripts/verify_arduino.sh "$ARDUINO_PACKAGE"
+      - name: Upload complete Arduino IDE source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: robo-r1plus-arduino-ide-unvalidated
+          path: ${{ steps.build.outputs.arduino_dir }}/
+          include-hidden-files: true
+          if-no-files-found: error
       - name: Preserve build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: robo-r1plus-build-logs
-          path: firmware/.build/*/build.log
+          path: |
+            firmware/.build/*/build.log
+            firmware/.build/*/arduino-verify.log
           include-hidden-files: true
           if-no-files-found: ignore
-      - name: Upload development firmware (not hardware validated)
-        uses: actions/upload-artifact@v4
-        with:
-          name: robo-r1plus-mega2560-unvalidated
-          path: firmware/dist/marlin-*/
-          if-no-files-found: error
