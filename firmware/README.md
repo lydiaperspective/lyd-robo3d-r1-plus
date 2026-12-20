@@ -1,37 +1,95 @@
 # LYD Robo 3D R1 Plus firmware
 
-This directory contains the Robo 3D R1 Plus printer firmware project.
+## Development candidate — not hardware validated
 
-## Status
+This is the first custom firmware source configuration for the Robo R1 Plus,
+based on the stable [Marlin 2.1.3 release](https://github.com/MarlinFirmware/Marlin/releases/tag/2.1.3).
+It is intended for the printer's Arduino Mega 2560 / RAMPS 1.4 EFB controller
+and an OctoPrint host at 250000 baud. Do not flash until the hardware and
+rollback procedure have been verified. No printer has been flashed or tested
+as part of this commit.
 
-**Development reference only — do not flash yet.** The supplied printer-specific Marlin 1.1.9 source is the reference baseline. A modern Marlin port has not yet been built or tested against the physical printer.
+## Source and build
 
-## Hardware identified
+- `upstream.lock`: pins the upstream firmware release and exact commit,
+  PlatformIO Core version, and AVR target.
+- `marlin/Configuration.h` and `marlin/Configuration_adv.h`: complete,
+  printer-specific Marlin configuration headers, adapted from the official
+  Robo3D R1+ example on `release-2.1.3`.
+- `build.sh`: obtains the exact upstream firmware source into an isolated
+  build directory, verifies its commit, applies these headers, builds the
+  `mega2560` firmware and stages HEX, ELF, logs and SHA-256 checksums.
+- `scripts/`: configuration regression checks and Intel HEX validation.
+- `reference.md`: original Marlin 1.1.9 and SRAMP settings and evidence.
+- `VALIDATION.md`: mandatory hardware commissioning and rollback plan.
 
-- USB controller: Arduino Mega 2560 R3 (`2341:0042`, CDC ACM)
-- Expected MCU: ATmega2560, 16 MHz, 8 KB SRAM
-- Board selected in reference: `BOARD_RAMPS_14_EFB` (verify physical board)
-- Single extruder; thermistor types `1` for hotend and bed in reference
-- Reference serial speed: `250000` baud (confirm OctoPrint setting)
-- Reference bed leveling: 3 x 3 bilinear, fixed probe via Z-min endstop, safe Z homing
-- Reference build volume: 220 x 220 x 200 mm (verify mechanical limits)
+Upstream firmware source is fetched at build time, rather than duplicated
+in this repository. The two edited headers retain the upstream copyright
+and GPL-3.0-or-later notices; the matching upstream license is included.
 
-## Source of truth
+### Local build (Linux, Python 3, Git, internet access)
 
-The user-supplied archive `ROBO3DR1PLUSV1.1.9.zip` is the reference for the original printer configuration. See `reference.md` for extracted key settings and the current SRAMP EEPROM calibration. The original ZIP is intentionally not copied here: it contains a full Marlin distribution, additional unrelated configurations, and macOS metadata. Preserve the original archive separately until the port is completed.
+From the repository root:
 
-## Planned layout
+```bash
+python3 -m venv firmware/.venv
+source firmware/.venv/bin/activate
+source firmware/upstream.lock
+python -m pip install "platformio==$PLATFORMIO_VERSION"
+bash firmware/build.sh
+```
 
-- `reference.md`: documented baseline and unresolved hardware details
-- `marlin/`: printer-specific `Configuration.h` and `Configuration_adv.h` overrides for a pinned upstream Marlin release (not implemented yet)
-- `scripts/`: repeatable build and firmware validation tooling (not implemented yet)
+The build does not connect to a printer or upload firmware. If compilation
+succeeds, look for `firmware/dist/marlin-2.1.3-*/lyd-robo3d-r1plus-unvalidated.hex`.
+The build log contains PlatformIO's flash and SRAM utilization report.
+The GitHub Actions workflow is also configured to build on firmware changes
+and manual dispatch and publish an explicitly unvalidated development artifact.
 
-## Safety and next steps
+The upstream AVR dependency versions are resolved by Marlin/PlatformIO;
+the source revision and PlatformIO Core are pinned, but this is not a
+claim of bit-for-bit reproducibility across arbitrary toolchain environments.
 
-1. Confirm physical board, endstop wiring, driver types, thermistors, and actual build volume.
-2. Pin an upstream stable Marlin version and port the reference configuration, checking changed option names and semantics.
-3. Compile for `mega2560` and review flash and SRAM use; verify every safety-critical option.
-4. Test temperature reporting, endstops, homing, probing direction, bed leveling, heater controls, and motion with supervision before the first print.
-5. Back up the current EEPROM settings and preserve a recovery path before flashing. Current SRAMP `M565 Z-1.1` must not be transferred blindly to modern Marlin `M851`.
+## v0.1 configuration decisions
 
-No firmware binaries have been produced or flashed by this initial commit.
+| Setting | Candidate |
+| --- | --- |
+| Board / target | RAMPS 1.4 EFB / Mega 2560 |
+| Serial | Port 0, 250000 baud |
+| Drivers | A4988 (physical verification required) |
+| X/Y/Z/E steps/mm | 80 / 80 / 800 / 723.38 |
+| Max feedrate (mm/s) | 150 / 150 / 5 / 25 |
+| Max acceleration (mm/s²) | 1000 / 1000 / 100 / 3000 |
+| Print / travel / retraction acceleration | 800 / 1000 / 1000 mm/s² |
+| Classic jerk X/Y/Z/E | 8 / 8 / 0.4 / 5 mm/s |
+| Bed envelope | 220 × 220 × 200 mm (verify physical limits) |
+| Probe | Fixed nozzle-contact switch on Z-min, X/Y offset zero |
+| Endstop hit states | X/Y HIGH; Z/probe LOW, translated from the supplied 1.1.9 source |
+| Probe Z offset | +1.0 mm **uncalibrated** legacy reference value |
+| Bed leveling | Bilinear 3 × 3, center Z safe homing, validated homing endstops |
+| Heater sensors | Type 1 for hotend and bed (verify physically) |
+| Protection | Thermal runaway safeguards, watchdog, min/max soft endstops, cold extrusion protection |
+| Host protocol | Keepalive, busy while heating, advanced OK, emergency parser, auto temperature reporting |
+| Queues | 4 G-code commands, 96-character command buffer, 16 planner blocks for headless build |
+| UART buffers | RX 128 bytes, TX 64 bytes |
+| EEPROM | Enabled; new firmware defaults must be initialized after backing up legacy firmware |
+| Optional features | Linear advance, input shaping, FT Motion, and SD support disabled initially |
+
+These settings favor reliability and conservative motion over speed.
+Do not copy the SRAMP `M201` zero limits or directly translate its
+`M565 Z-1.1` into an `M851` command. The new offset must be measured on the
+physical printer. The reference's Z-min software travel of -1 mm was changed
+to 0 for normal commanded motion; use the new calibration process rather
+than forcing the nozzle below the bed.
+
+## Provenance
+
+- [Marlin 2.1.3 source at pinned revision](https://github.com/MarlinFirmware/Marlin/tree/1f3bcf236341b088251353026ab3757dd101e4d4)
+- [Upstream Robo3D R1+ configuration](https://github.com/MarlinFirmware/Configurations/tree/release-2.1.3/config/examples/Robo3D/R1%2B)
+  (original Configuration.h blob 32515f2cb35524d618dc8ddd9fc202e28dca4402;
+  Configuration_adv.h blob 698ef181ada062b0d1712fb9d79a94169486a3b6)
+- User-provided `ROBO3DR1PLUSV1.1.9.zip` and current SRAMP calibration/readouts
+  documented in `reference.md`.
+
+The intermittent print freeze remains unconfirmed. This migration does not
+prove a firmware defect or guarantee a fix. Collect OctoPrint serial and host
+logs during long-duration validation.

@@ -1,0 +1,45 @@
+name: Build Robo R1 Plus firmware
+
+on:
+  push:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mega2560:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned PlatformIO
+        run: |
+          source firmware/upstream.lock
+          python -m pip install "platformio==$PLATFORMIO_VERSION"
+      - name: Build and validate
+        run: bash firmware/build.sh
+      - name: Preserve build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robo-r1plus-build-logs
+          path: firmware/.build/*/build.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Upload development firmware (not hardware validated)
+        uses: actions/upload-artifact@v4
+        with:
+          name: robo-r1plus-mega2560-unvalidated
+          path: firmware/dist/marlin-*/
+          if-no-files-found: error

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Build only. This script never connects to or flashes a printer.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The lock file is part of this trusted source checkout.
+source "$root/upstream.lock"
+
+python3 "$root/scripts/check_config.py"
+python3 - "$PLATFORMIO_VERSION" <<'PY'
+from importlib.metadata import version, PackageNotFoundError
+import sys
+try:
+    installed = version("platformio")
+except PackageNotFoundError:
+    installed = None
+if installed != sys.argv[1]:
+    raise SystemExit(f"Install PlatformIO {sys.argv[1]} in your active Python environment (found {installed})")
+PY
+
+mkdir -p "$root/.build" "$root/dist"
+build="$(mktemp -d "$root/.build/marlin.XXXXXXXX")"
+src="$build/source"
+out="$root/dist"
+echo "Working directory: $build"
+git clone --depth 1 --branch "$MARLIN_VERSION" https://github.com/MarlinFirmware/Marlin.git "$src"
+actual="$(git -C "$src" rev-parse HEAD)"
+if [[ "$actual" != "$MARLIN_COMMIT" ]]; then
+    echo "Upstream commit mismatch: expected $MARLIN_COMMIT, got $actual" >&2
+    exit 1
+fi
+cp "$root/marlin/Configuration.h" "$root/marlin/Configuration_adv.h" "$src/Marlin/"
+# Keep the upstream build system, toolchain selection and sanity checks intact.
+# The pinned PlatformIO Core version is checked above; registry package availability
+# and upstream toolchain dependency constraints still apply.
+python3 -m platformio run --project-dir "$src" --environment "$BUILD_ENV" 2>&1 | tee "$build/build.log"
+hex="$src/.pio/build/$BUILD_ENV/firmware.hex"
+elf="$src/.pio/build/$BUILD_ENV/firmware.elf"
+test -s "$hex" && test -s "$elf"
+
+# Verify Intel HEX records and the Mega 2560 application flash boundary.
+python3 "$root/scripts/check_hex.py" "$hex"
+# Publish a uniquely named local output directory only after a successful build.
+staged="$(mktemp -d "$out/.candidate.XXXXXXXX")"
+cp "$hex" "$staged/lyd-robo3d-r1plus-unvalidated.hex"
+cp "$elf" "$staged/firmware.elf"
+cp "$build/build.log" "$staged/build.log"
+cp "$root/upstream.lock" "$staged/upstream.lock"
+(
+    cd "$root"
+    sha256sum marlin/Configuration.h marlin/Configuration_adv.h
+) > "$staged/config-sha256.txt"
+(
+    cd "$staged"
+    sha256sum lyd-robo3d-r1plus-unvalidated.hex firmware.elf > SHA256SUMS
+)
+name="marlin-${MARLIN_VERSION}-${build##*.}"
+mv "$staged" "$out/$name"
+echo "Build complete: $out/$name"
+echo "Development artifact only; hardware validation is required before flashing."
