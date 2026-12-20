@@ -39,11 +39,17 @@ test -s "$hex" && test -s "$elf"
 
 # Verify Intel HEX records and the Mega 2560 application flash boundary.
 python3 "$root/scripts/check_hex.py" "$hex"
+# Inspect the actual AVR preprocessor macros after Marlin resolves board pins
+# and conditional features. Fail the build if the stock hardware contract drifts.
+python3 -m platformio run --project-dir "$src" --environment "$BUILD_ENV" -t compiledb
+python3 "$root/scripts/check_effective_config.py" "$src" | tee "$build/compatibility.log"
 # Publish a uniquely named local output directory only after a successful build.
 staged="$(mktemp -d "$out/.candidate.XXXXXXXX")"
 cp "$hex" "$staged/lyd-robo3d-r1plus-unvalidated.hex"
 cp "$elf" "$staged/firmware.elf"
 cp "$build/build.log" "$staged/build.log"
+cp "$build/compatibility.log" "$staged/compatibility.log"
+cp "$root/COMPATIBILITY.md" "$root/VALIDATION.md" "$root/reference.md" "$staged/"
 cp "$root/upstream.lock" "$staged/upstream.lock"
 (
     cd "$root"

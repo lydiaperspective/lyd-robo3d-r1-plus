@@ -1,4 +1,4 @@
-# Validation and rollback — v0.1
+# Validation and rollback — v0.2
 
 This list is a commissioning gate, not a request to flash an attached printer.
 Do not use a development build for unattended prints.
@@ -39,13 +39,16 @@ Do not use a development build for unattended prints.
    Any disagreement requires correcting the configuration/wiring before homing.
 5. Only after direction and switch checks, supervise initial homing and
    probing with a physical power cutoff in reach. Test X/Y first, then
-   center Z homing and the 3×3 leveling grid. Stop immediately on incorrect
+   center Z homing and the 3×3 leveling grid. The probe and homing safeguards
+   are not a substitute for supervising these tests. Stop immediately on incorrect
    direction, continued movement after switch contact, or other anomalies.
 6. Calibrate the Z offset with the Marlin `M851` convention; do not assume
    SRAMP's `M565` value or the reference +1 mm is correct. Measure and
    verify nozzle clearance before the first extrusion. Save verified
    calibration and recheck it after a restart.
-7. Check independent heater control, temperature stability, fans, and
+7. Supervise one heater at a time, starting with modest targets, and check
+   that only the commanded heater warms and its corresponding sensor responds.
+   Check independent heater control, temperature stability, fans, and
    thermal safety under supervision. Tune PID if needed only after
    verifying heater/thermistor mappings. Never defeat thermal protection
    or deliberately induce an uncontrolled thermal fault.

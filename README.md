@@ -9,8 +9,10 @@ candidate; physical printer validation is still required.
 - [Firmware project and build instructions](firmware/README.md)
 - [Build workflow and downloadable artifacts](https://github.com/lydiaperspective/lyd-robo3d-r1-plus/actions/workflows/firmware.yml)
 - [Arduino IDE guide](firmware/ARDUINO.md)
+- [Stock R1 Plus compatibility audit](firmware/COMPATIBILITY.md)
 - [Pre-flash and commissioning checklist](firmware/VALIDATION.md)
 
+Use the current v0.2 candidate (do not use historical v0.1 archives).
 Download **robo-r1plus-arduino-ide-unvalidated** from a successful workflow run
 if you intend to use Arduino IDE. You do not need the precompiled HEX
 artifact or the separate build logs for this method.

@@ -1,4 +1,6 @@
-# v0.1 development build — not hardware validated
+# v0.1 development build — superseded
+
+**Historical artifact only. Do not flash this build.** Use a successful CI artifact from the v0.2 audited configuration described in [COMPATIBILITY.md](../../COMPATIBILITY.md).
 
 Compiled on 2026-12-20 from the source configuration committed in
 `eb7d382469c9ee87e15261164ed8119115863aec`, using `firmware/build.sh`.

@@ -54,10 +54,14 @@ The user reported improved first layers with `M565 Z-1.1` in existing SRAMP firm
 
 At home with the hotend touching the bed, `M114` returned `X:0.00 Y:0.00 Z:-1.00 E0.00`, and `M119` reported x_min, y_min, and z_min `TRIGGERED`.
 
+## Additional SRAMP source comparison
+
+The public [SRAMP R1 Plus source](https://github.com/ctkjose/R1PLUSFIRMWARE) uses the same firmware identification string as the installed firmware, stock RAMPS EFB pin assignments, type-1 thermistor tables, and a 110°C bed overtemperature limit. It is corroborating evidence, not a verified copy of the installed binary.
+
 ## Outstanding verification
 
 - Physical RAMPS/Arduino wiring and installed stepper drivers.
-- Original versus modified hotend, extruder, heater, thermistors, and Z probe switches.
+- Owner confirmed the original controller, hotend, thermistors and two Z-probe switches and presence of the factory heated bed on 2026-12-20. Physical wiring, driver identification and probe behavior remain to be verified.
 - Actual OctoPrint baud rate and usable bed envelope.
 - Existing firmware recovery path and EEPROM backup.
 - Cause of the intermittent long-print freeze; no diagnosis established yet.

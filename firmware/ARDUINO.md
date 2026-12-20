@@ -4,6 +4,9 @@
 Do not upload until the printer-specific pre-flash checks and recovery plan
 in `VALIDATION.md` have been completed.
 
+Use the current v0.2 candidate, not a previously downloaded v0.1 archive.
+Read the included COMPATIBILITY.md and VALIDATION.md before uploading.
+
 This package is the full Arduino sketch for Marlin 2.1.3, with the LYD Robo
 R1 Plus configuration already applied. The CI artifact includes an Arduino CLI
 verification log. No editing or importing individual

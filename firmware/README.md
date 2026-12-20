@@ -2,14 +2,14 @@
 
 ## Development candidate — not hardware validated
 
-This is the first custom firmware source configuration for the Robo R1 Plus,
+This is the v0.2 audited custom firmware source configuration for the Robo R1 Plus,
 based on the stable [Marlin 2.1.3 release](https://github.com/MarlinFirmware/Marlin/releases/tag/2.1.3).
 It is intended for the printer's Arduino Mega 2560 / RAMPS 1.4 EFB controller
 and an OctoPrint host at 250000 baud. Do not flash until the hardware and
 rollback procedure have been verified. No printer has been flashed or tested
 as part of this commit.
 
-A successful v0.1 build is available in [artifacts/v0.1](artifacts/v0.1/BUILD.md), with the compiled HEX, configuration digests, and checksum. It uses 83,194 bytes of application flash (32.8%) and 3,000 bytes of static RAM (36.6%). This is compile validation only.
+**v0.2 supersedes v0.1.** Use a successful workflow artifact from the current audited source. The [historical v0.1 build](artifacts/v0.1/BUILD.md) is retained for provenance only; do not flash it. See the [compatibility audit](COMPATIBILITY.md) for the changes and verification results.
 
 ## Source and build
 
@@ -22,10 +22,11 @@ A successful v0.1 build is available in [artifacts/v0.1](artifacts/v0.1/BUILD.md
   build directory, verifies its commit, applies these headers, builds the
   `mega2560` firmware, stages HEX, ELF, logs and SHA-256 checksums, and
   exports a complete Arduino-compatible source package.
-- `scripts/`: configuration regression checks, Intel HEX validation, Arduino
+- `scripts/`: text and effective AVR configuration regression checks, Intel HEX validation, Arduino
   source packaging and Arduino CLI verification.
 - `ARDUINO.md`: Arduino IDE compile and upload instructions.
 - `reference.md`: original Marlin 1.1.9 and SRAMP settings and evidence.
+- `COMPATIBILITY.md`: stock-hardware compatibility audit and verified pin map.
 - `VALIDATION.md`: mandatory hardware commissioning and rollback plan.
 
 Upstream firmware source is fetched at build time, rather than duplicated
@@ -154,7 +155,7 @@ The upstream AVR dependency versions are resolved by Marlin/PlatformIO;
 the source revision and PlatformIO Core are pinned, but this is not a
 claim of bit-for-bit reproducibility across arbitrary toolchain environments.
 
-## v0.1 configuration decisions
+## v0.2 configuration decisions
 
 | Setting | Candidate |
 | --- | --- |
@@ -172,6 +173,8 @@ claim of bit-for-bit reproducibility across arbitrary toolchain environments.
 | Probe Z offset | +1.0 mm **uncalibrated** legacy reference value |
 | Bed leveling | Bilinear 3 × 3, center Z safe homing, validated homing endstops |
 | Heater sensors | Type 1 for hotend and bed (verify physically) |
+| Heater limits | Hotend 275°C fault threshold / 260°C command limit; heated bed 110°C / 100°C |
+| Probe failure | Halt on actual G29 probe failure; no automatic retries or recovery moves; detect endstops stuck triggered after homing backoff |
 | Protection | Thermal runaway safeguards, watchdog, min/max soft endstops, cold extrusion protection |
 | Host protocol | Keepalive, busy while heating, advanced OK, emergency parser, auto temperature reporting |
 | Queues | 4 G-code commands, 96-character command buffer, 16 planner blocks for headless build |

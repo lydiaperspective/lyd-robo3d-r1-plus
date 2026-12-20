@@ -68,6 +68,7 @@ jobs:
           name: robo-r1plus-build-logs
           path: |
             firmware/.build/*/build.log
+            firmware/.build/*/compatibility.log
             firmware/.build/*/arduino-verify.log
           include-hidden-files: true
           if-no-files-found: ignore

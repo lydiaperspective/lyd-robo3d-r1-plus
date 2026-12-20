@@ -26,6 +26,8 @@ git -C "$src" archive --format=tar "$MARLIN_COMMIT" Marlin LICENSE README.md | t
 cp "$root/marlin/Configuration.h" "$root/marlin/Configuration_adv.h" "$dest/Marlin/"
 cp "$root/ARDUINO.md" "$dest/README-FIRST.md"
 cp "$root/VALIDATION.md" "$dest/VALIDATION.md"
+cp "$root/COMPATIBILITY.md" "$dest/COMPATIBILITY.md"
+cp "$root/reference.md" "$dest/reference.md"
 cp "$root/upstream.lock" "$dest/upstream.lock"
 (
     cd "$dest"
