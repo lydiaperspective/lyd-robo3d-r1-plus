@@ -1,0 +1,2 @@
+eb356b2adb76b3f5dca2d3da35c4f73ac1531ba65963f4cbe56b3fe3f77b3d7a  marlin/Configuration.h
+d945d23360ebdd95905c5176e9a6882a26f5d228c7609f4423d87f70cdb5fc31  marlin/Configuration_adv.h

@@ -1,0 +1,2 @@
+# Preserve Intel HEX bytes so SHA-256 remains valid across checkouts.
+*.hex -text

@@ -9,6 +9,8 @@ and an OctoPrint host at 250000 baud. Do not flash until the hardware and
 rollback procedure have been verified. No printer has been flashed or tested
 as part of this commit.
 
+A successful v0.1 build is available in [artifacts/v0.1](artifacts/v0.1/BUILD.md), with the compiled HEX, configuration digests, and checksum. It uses 83,194 bytes of application flash (32.8%) and 3,000 bytes of static RAM (36.6%). This is compile validation only.
+
 ## Source and build
 
 - `upstream.lock`: pins the upstream firmware release and exact commit,
