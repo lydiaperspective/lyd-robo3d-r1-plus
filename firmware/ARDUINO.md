@@ -4,7 +4,8 @@
 Do not upload until the printer-specific pre-flash checks and recovery plan
 in `VALIDATION.md` have been completed.
 
-Use the current v0.2 candidate, not a previously downloaded v0.1 archive.
+Use the current v0.2.1 candidate, not a previously downloaded v0.1 or v0.2 archive.
+The headless AVR host notification hotfix is already applied to the exported sketch; see PATCHES.md.
 Read the included COMPATIBILITY.md and VALIDATION.md before uploading.
 
 This package is the full Arduino sketch for Marlin 2.1.3, with the LYD Robo

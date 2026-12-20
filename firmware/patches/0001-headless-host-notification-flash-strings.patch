@@ -1,0 +1,21 @@
+--- a/Marlin/src/lcd/marlinui.cpp
++++ b/Marlin/src/lcd/marlinui.cpp
+@@ -1822,16 +1822,16 @@
+ #else // !HAS_STATUS_MESSAGE
+ 
+   //
+   // Send the status line as a host notification
+   //
+   void MarlinUI::_set_status(const char * const ustr, const bool, const bool pgm) {
+-    host_notify(ustr);
++    pgm ? host_notify_P(ustr) : host_notify(ustr);
+   }
+   void MarlinUI::_set_alert(const char * const ustr, const int8_t, const bool pgm) {
+-    host_notify(ustr);
++    pgm ? host_notify_P(ustr) : host_notify(ustr);
+   }
+   void MarlinUI::_set_status_and_level(const char * const ustr, const int8_t=0, const bool pgm) {
+     pgm ? host_notify_P(ustr) : host_notify(ustr);
+   }
+   void MarlinUI::status_printf_P(int8_t level, PGM_P const pfmt, ...) {
+     MString<30> msg;

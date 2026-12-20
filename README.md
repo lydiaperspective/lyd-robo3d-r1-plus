@@ -12,7 +12,9 @@ candidate; physical printer validation is still required.
 - [Stock R1 Plus compatibility audit](firmware/COMPATIBILITY.md)
 - [Pre-flash and commissioning checklist](firmware/VALIDATION.md)
 
-Use the current v0.2 candidate (do not use historical v0.1 archives).
+Use the current v0.2.1 candidate (do not use historical v0.1 or v0.2 firmware archives).
+The maintenance hotfix corrects a headless AVR notification defect; see
+[PATCHES.md](firmware/PATCHES.md).
 Download **robo-r1plus-arduino-ide-unvalidated** from a successful workflow run
 if you intend to use Arduino IDE. You do not need the precompiled HEX
 artifact or the separate build logs for this method.

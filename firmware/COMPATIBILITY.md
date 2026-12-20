@@ -1,5 +1,9 @@
 # Stock Robo R1 Plus compatibility audit — v0.2
 
+The v0.2.1 headless notification hotfix changes no configuration settings; see
+[PATCHES.md](PATCHES.md) for details and its additional verification. The build
+statistics below are for the v0.2 configuration audit, not the hotfix.
+
 Scope: Marlin 2.1.3, Arduino Mega 2560 / RAMPS 1.4 EFB, original Robo R1 Plus
 controller, thermistors, hotend, two nozzle-contact Z switches, and heated
 bed (owner confirmed stock components). OctoPrint communicates over USB

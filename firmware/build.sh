@@ -29,6 +29,8 @@ if [[ "$actual" != "$MARLIN_COMMIT" ]]; then
     exit 1
 fi
 cp "$root/marlin/Configuration.h" "$root/marlin/Configuration_adv.h" "$src/Marlin/"
+bash "$root/scripts/apply_source_patches.sh" "$src" 2>&1 | tee "$build/source-patches.log"
+python3 "$root/scripts/test_headless_notification_dispatch.py" "$src" | tee -a "$build/source-patches.log"
 # Keep the upstream build system, toolchain selection and sanity checks intact.
 # The pinned PlatformIO Core version is checked above; registry package availability
 # and upstream toolchain dependency constraints still apply.
@@ -49,17 +51,21 @@ cp "$hex" "$staged/lyd-robo3d-r1plus-unvalidated.hex"
 cp "$elf" "$staged/firmware.elf"
 cp "$build/build.log" "$staged/build.log"
 cp "$build/compatibility.log" "$staged/compatibility.log"
+cp "$build/source-patches.log" "$staged/source-patches.log"
+cp -r "$root/patches" "$staged/"
+cp "$root/PATCHES.md" "$staged/"
+(cd "$src" && sha256sum Marlin/src/lcd/marlinui.cpp) > "$staged/patched-source-sha256.txt"
 cp "$root/COMPATIBILITY.md" "$root/VALIDATION.md" "$root/reference.md" "$staged/"
 cp "$root/upstream.lock" "$staged/upstream.lock"
 (
     cd "$root"
-    sha256sum marlin/Configuration.h marlin/Configuration_adv.h
+    sha256sum marlin/Configuration.h marlin/Configuration_adv.h patches/0001-headless-host-notification-flash-strings.patch
 ) > "$staged/config-sha256.txt"
 (
     cd "$staged"
     sha256sum lyd-robo3d-r1plus-unvalidated.hex firmware.elf > SHA256SUMS
 )
-# Package the pristine, pinned source separately for Arduino IDE. Never copy
+# Package the pinned source and the same explicit hotfix separately for Arduino IDE. Never copy
 # PlatformIO's generated files or the working tree into the source artifact.
 arduino_staged="$(mktemp -d "$out/.arduino.XXXXXXXX")"
 bash "$root/scripts/package_arduino.sh" "$src" "$arduino_staged"

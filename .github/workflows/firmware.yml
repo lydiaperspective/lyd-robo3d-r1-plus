@@ -69,6 +69,7 @@ jobs:
           path: |
             firmware/.build/*/build.log
             firmware/.build/*/compatibility.log
+            firmware/.build/*/source-patches.log
             firmware/.build/*/arduino-verify.log
           include-hidden-files: true
           if-no-files-found: ignore

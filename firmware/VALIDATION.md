@@ -1,4 +1,4 @@
-# Validation and rollback — v0.2
+# Validation and rollback — v0.2 / v0.2.1
 
 This list is a commissioning gate, not a request to flash an attached printer.
 Do not use a development build for unattended prints.
@@ -39,7 +39,8 @@ Do not use a development build for unattended prints.
    Any disagreement requires correcting the configuration/wiring before homing.
 5. Only after direction and switch checks, supervise initial homing and
    probing with a physical power cutoff in reach. Test X/Y first, then
-   center Z homing and the 3×3 leveling grid. The probe and homing safeguards
+   center Z homing and the 3×3 leveling grid. In v0.2.1, verify the settings
+   stored notification is plain readable text, without corrupt bytes. The probe and homing safeguards
    are not a substitute for supervising these tests. Stop immediately on incorrect
    direction, continued movement after switch contact, or other anomalies.
 6. Calibrate the Z offset with the Marlin `M851` convention; do not assume

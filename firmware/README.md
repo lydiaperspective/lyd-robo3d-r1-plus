@@ -2,14 +2,14 @@
 
 ## Development candidate — not hardware validated
 
-This is the v0.2 audited custom firmware source configuration for the Robo R1 Plus,
+This is the v0.2.1 patched firmware based on the v0.2 audited source configuration for the Robo R1 Plus,
 based on the stable [Marlin 2.1.3 release](https://github.com/MarlinFirmware/Marlin/releases/tag/2.1.3).
 It is intended for the printer's Arduino Mega 2560 / RAMPS 1.4 EFB controller
 and an OctoPrint host at 250000 baud. Do not flash until the hardware and
 rollback procedure have been verified. No printer has been flashed or tested
 as part of this commit.
 
-**v0.2 supersedes v0.1.** Use a successful workflow artifact from the current audited source. The [historical v0.1 build](artifacts/v0.1/BUILD.md) is retained for provenance only; do not flash it. See the [compatibility audit](COMPATIBILITY.md) for the changes and verification results.
+**v0.2.1 supersedes v0.2 and v0.1.** Use a successful workflow artifact from the current patched source. See [PATCHES.md](PATCHES.md) for the headless notification fix. Printer configuration is unchanged. The [historical v0.1 build](artifacts/v0.1/BUILD.md) is retained for provenance only; do not flash it. See the [compatibility audit](COMPATIBILITY.md) for the changes and verification results.
 
 ## Source and build
 
@@ -18,8 +18,9 @@ as part of this commit.
 - `marlin/Configuration.h` and `marlin/Configuration_adv.h`: complete,
   printer-specific Marlin configuration headers, adapted from the official
   Robo3D R1+ example on `release-2.1.3`.
+- `patches/` and `PATCHES.md`: audited source-level maintenance fixes.
 - `build.sh`: obtains the exact upstream firmware source into an isolated
-  build directory, verifies its commit, applies these headers, builds the
+  build directory, verifies its commit, applies these headers and the explicit source patch, builds the
   `mega2560` firmware, stages HEX, ELF, logs and SHA-256 checksums, and
   exports a complete Arduino-compatible source package.
 - `scripts/`: text and effective AVR configuration regression checks, Intel HEX validation, Arduino
@@ -43,7 +44,7 @@ and GPL-3.0-or-later notices; the matching upstream license is included.
 
    | Artifact (downloaded as a ZIP) | Contents / use |
    | --- | --- |
-   | `robo-r1plus-arduino-ide-unvalidated` | Full `Marlin/Marlin.ino` sketch, configured headers, instructions, license, checksum and Arduino CLI verification log. Extract the ZIP and open `Marlin/Marlin.ino` in Arduino IDE 2. |
+   | `robo-r1plus-arduino-ide-unvalidated` | Full `Marlin/Marlin.ino` sketch, configured headers, instructions, license, checksum and Arduino CLI verification log and hotfix source. Extract the ZIP and open `Marlin/Marlin.ino` in Arduino IDE 2. |
    | `robo-r1plus-mega2560-unvalidated` | Precompiled PlatformIO HEX and ELF, checksum, source lock and build log. For an AVR flashing utility, not the normal Arduino IDE Upload button. |
    | `robo-r1plus-build-logs` | Build and verification logs for troubleshooting. |
 
@@ -122,7 +123,7 @@ pre-flash backup and hardware validation checklist; do not burn the bootloader.
 References: [Flathub Arduino IDE 2 package](https://flathub.org/apps/cc.arduino.IDE2),
 [Arduino Linux port access troubleshooting](https://support.arduino.cc/hc/en-us/articles/360016495679-Fix-port-access-on-Linux).
 
-### Local build (Linux, Python 3, Git, internet access)
+### Local build (Linux, Python 3, Git, GNU patch, g++, internet access)
 
 From the repository root:
 
@@ -150,6 +151,8 @@ bash firmware/scripts/verify_arduino.sh firmware/dist/arduino-ide-2.1.3-XXXXXXXX
 
 Replace `XXXXXXXX` with the actual generated directory suffix. Use the CLI
 version from `upstream.lock`.
+
+The source manifest also checks the patched Marlin file so the Arduino IDE export and PlatformIO build carry the same correction.
 
 The upstream AVR dependency versions are resolved by Marlin/PlatformIO;
 the source revision and PlatformIO Core are pinned, but this is not a
